@@ -70,8 +70,8 @@
             generaBiglietto();
         }
 
-        function disegnaSfondoPortafortuna(){
-            // Sfondo base crema
+        function disegnaSfondo(){
+            // Sfondo crema
             ctx.fillStyle = "#fff8ec";
             ctx.fillRect(0,0,600,800);
 
@@ -80,22 +80,22 @@
             ctx.lineWidth=12;
             ctx.strokeRect(12,12,576,776);
 
-            // Cerchi dorati decorativi
+            // Cerchi dorati
             ctx.strokeStyle="#d4af37";
             ctx.lineWidth=3;
             ctx.beginPath();
-            ctx.arc(80,80,45,0,Math.PI*2);
+            ctx.arc(70,70,45,0,Math.PI*2);
             ctx.stroke();
             ctx.beginPath();
-            ctx.arc(520,720,45,0,Math.PI*2);
+            ctx.arc(530,730,45,0,Math.PI*2);
             ctx.stroke();
 
-            // Onde giapponesi semplici
+            // Onde rosate in basso
             ctx.strokeStyle="#e88c8c";
             ctx.lineWidth=2;
             for(let i=0;i<6;i++){
                 ctx.beginPath();
-                ctx.arc(120 + i*80,760,35,Math.PI,0);
+                ctx.arc(110 + i*80,760,35,Math.PI,0);
                 ctx.stroke();
             }
         }
@@ -109,31 +109,31 @@
             const dataEstrazione = document.getElementById('dataEstrazione').value;
             const descrizionePremio = document.getElementById('descrizionePremio').value;
 
-            disegnaSfondoPortafortuna();
+            disegnaSfondo();
 
-            // Titolo
+            // Titolo principale
             ctx.fillStyle = "#111827";
-            ctx.font = "bold 34px Arial";
+            ctx.font = "bold 32px Arial";
             ctx.textAlign = "center";
-            ctx.fillText("CONFERMA ACQUISTO BIGLIETTO",300,70);
+            ctx.fillText("CONFERMA ACQUISTO BIGLIETTO",300,60);
 
-            ctx.font = "bold 26px Arial";
-            ctx.fillText(nomeRiffa,300,120);
+            ctx.font = "24px Arial";
+            ctx.fillText(nomeRiffa,300,105);
 
-            ctx.font = "22px Arial";
-            ctx.fillText("👤 Acquirente: " + nomeAcquirente,300,180);
-            ctx.fillText("📞 Telefono: " + telefono,300,220);
-            ctx.fillText("🎫 Numeri acquistati: " + numeriBiglietti,300,270);
-            ctx.fillText("💶 Importo pagato: " + importo,300,320);
-            ctx.fillText("📅 Data estrazione: " + dataEstrazione,300,370);
-
-            ctx.font = "bold 22px Arial";
-            ctx.fillText("🏆 PREMIO IN PALIO",300,430);
             ctx.font = "20px Arial";
-            wrapText(ctx,descrizionePremio,300,480,520,28);
+            ctx.fillText("👤 Acquirente: " + nomeAcquirente,300,170);
+            ctx.fillText("📞 Telefono: " + telefono,300,210);
+            ctx.fillText("🎫 Numeri acquistati: " + numeriBiglietti,300,260);
+            ctx.fillText("💶 Importo pagato: " + importo,300,310);
+            ctx.fillText("📅 Data estrazione: " + dataEstrazione,300,360);
 
-            ctx.font = "italic 16px Arial";
-            ctx.fillText("Grazie per aver partecipato! Buona fortuna!",300,740);
+            ctx.font = "bold 20px Arial";
+            ctx.fillText("🏆 PREMIO IN PALIO",300,420);
+            ctx.font = "18px Arial";
+            wrapText(ctx,descrizionePremio,300,470,520,26);
+
+            ctx.font = "italic 15px Arial";
+            ctx.fillText("Grazie per aver partecipato! Buona fortuna!",300,745);
         }
 
         function wrapText(context, text, x, y, maxWidth, lineHeight){
@@ -160,7 +160,6 @@
             link.click();
         }
 
-        // ESEGUE LA PRECOMPILAZIONE ALL'AVVIO
         precompilaCampi();
     </script>
 </body>
