@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial‑scale=1.0">
     <title>Generatore Biglietti Conferme Riffa</title>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <style>
@@ -15,80 +15,91 @@
         .btn-genera{background:#2563eb;}
         .btn-salva{background:#16a34a;}
 
-        /* CONTENITORE ANTEPRIMA */
+        /* ANTEPRIMA: scalata automaticamente per stare sullo schermo */
         #contenitoreAnteprima{
             background:#aaa;
             padding:15px;
             border-radius:12px;
             margin-top:20px;
-            overflow-x:auto;
+        }
+        #wrapperAnteprima{
+            width:100%;
+            transform: scale(0.52);
+            transform-origin: top center;
         }
 
-        /* DIMENSIONI FINALI ESATTE DEL BIGLIETTO */
-        #biglietto{
+        /* BIGLIETTO STANDARD 960 × 1280 (usato sia per anteprima che per quello nascosto) */
+        .bigliettoBase{
             width:960px;
             height:1280px;
             border:solid 18px #c42222;
-            background-color: #fff6e3;
+            background-color:#fff6e3;
             position:relative;
             overflow:hidden;
-            padding:70px;
+            padding:65px;
         }
-        .soleOroAlto{
+        .soleAlto{
             width:140px;
             height:140px;
             border-radius:100%;
             background:radial-gradient(circle,#ffd700,#c99b2e);
             position:absolute;
-            top:35px;
-            left:35px;
+            top:32px;
+            left:32px;
             z-index:2;
         }
-        .soleOroBasso{
+        .soleBasso{
             width:170px;
             height:170px;
             border-radius:100%;
             background:radial-gradient(circle,#ffd700,#c99b2e);
             position:absolute;
-            bottom:110px;
-            right:35px;
+            bottom:105px;
+            right:32px;
             z-index:2;
         }
-        .contenuto{
+        .testi{
             position:relative;
             z-index:3;
         }
-        .contenuto h1{
+        .titoloPrincipale{
             font-size:52px;
             text-align:center;
-            margin-top:15px;
+            margin-top:10px;
         }
         .sottotitoloRiffa{
             font-size:36px;
             text-align:center;
-            margin:30px 0 55px;
+            margin:35px 0 60px;
         }
-        .rigaTesto{
+        .riga{
             font-size:34px;
-            margin-top:20px;
+            margin-top:22px;
         }
-        .titoloPremio{
+        .premioTitolo{
             font-size:38px;
             text-align:center;
             font-weight:bold;
-            margin-top:75px;
+            margin-top:85px;
         }
-        .testoPremio{
+        .premioTesto{
             font-size:30px;
             text-align:center;
             margin-top:25px;
         }
-        .firmaFinale{
+        .firma{
             position:absolute;
-            bottom:55px;
-            width:calc(100% - 140px);
+            bottom:50px;
+            width:calc(100% - 130px);
             text-align:center;
             font-size:26px;
+        }
+
+        /* BIGLIETTO PER IL DOWNLOAD: nascosto ma con dimensioni perfette per html2canvas */
+        #bigliettoDownload{
+            position:fixed;
+            left:-9999px;
+            top:0;
         }
     </style>
 </head>
@@ -103,27 +114,49 @@
         <input type="text" id="importo" placeholder="Importo pagato">
         <input type="text" id="dataEstrazione" placeholder="Data estrazione">
         <textarea id="descrizionePremio" placeholder="Descrizione premio" rows="3"></textarea>
-        <button class="btn-genera" onclick="aggiornaAnteprima()">✨ Aggiorna Anteprima Grafica</button>
-        <button class="btn-salva" onclick="scaricaImmagineFinale()">💾 Salva immagine per WhatsApp</button>
+        <button class="btn-genera" onclick="aggiornaTutto()">✨ Aggiorna Anteprima Grafica</button>
+        <button class="btn-salva" onclick="esportaImmagine()">💾 Salva immagine per WhatsApp</button>
     </div>
     <div class="card">
         <h3>👁️ Anteprima Biglietto</h3>
         <div id="contenitoreAnteprima">
-            <div id="biglietto">
-                <div class="soleOroAlto"></div>
-                <div class="soleOroBasso"></div>
-                <div class="contenuto">
-                    <h1>CONFERMA ACQUISTO BIGLIETTO</h1>
-                    <p class="sottotitoloRiffa" id="testoRiffa"></p>
-                    <p class="rigaTesto" id="testoAcquirente">👤 Acquirente: </p>
-                    <p class="rigaTesto" id="testoTelefono">📞 Telefono: </p>
-                    <p class="rigaTesto" id="testoNumeri">🎫 Numeri acquistati: </p>
-                    <p class="rigaTesto" id="testoImporto">💶 Importo pagato: </p>
-                    <p class="rigaTesto" id="testoData">📅 Data estrazione: </p>
-                    <p class="titoloPremio">🏆 PREMIO IN PALIO</p>
-                    <p class="testoPremio" id="testoPremio"></p>
-                    <p class="firmaFinale">Grazie per aver partecipato! Buona fortuna!</p>
+            <div id="wrapperAnteprima">
+                <div class="bigliettoBase" id="bigliettoAnteprima">
+                    <div class="soleAlto"></div>
+                    <div class="soleBasso"></div>
+                    <div class="testi">
+                        <h1 class="titoloPrincipale">CONFERMA ACQUISTO BIGLIETTO</h1>
+                        <p class="sottotitoloRiffa" id="riffaAnteprima"></p>
+                        <p class="riga" id="acquirenteAnteprima">👤 Acquirente: </p>
+                        <p class="riga" id="telefonoAnteprima">📞 Telefono: </p>
+                        <p class="riga" id="numeriAnteprima">🎫 Numeri acquistati: </p>
+                        <p class="riga" id="importoAnteprima">💶 Importo pagato: </p>
+                        <p class="riga" id="dataAnteprima">📅 Data estrazione: </p>
+                        <p class="premioTitolo">🏆 PREMIO IN PALIO</p>
+                        <p class="premioTesto" id="premioAnteprima"></p>
+                        <p class="firma">Grazie per aver partecipato! Buona fortuna!</p>
+                    </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Elemento nascosto per esportazione -->
+    <div id="bigliettoDownload">
+        <div class="bigliettoBase">
+            <div class="soleAlto"></div>
+            <div class="soleBasso"></div>
+            <div class="testi">
+                <h1 class="titoloPrincipale">CONFERMA ACQUISTO BIGLIETTO</h1>
+                <p class="sottotitoloRiffa" id="riffaDownload"></p>
+                <p class="riga" id="acquirenteDownload">👤 Acquirente: </p>
+                <p class="riga" id="telefonoDownload">📞 Telefono: </p>
+                <p class="riga" id="numeriDownload">🎫 Numeri acquistati: </p>
+                <p class="riga" id="importoDownload">💶 Importo pagato: </p>
+                <p class="riga" id="dataDownload">📅 Data estrazione: </p>
+                <p class="premioTitolo">🏆 PREMIO IN PALIO</p>
+                <p class="premioTesto" id="premioDownload"></p>
+                <p class="firma">Grazie per aver partecipato! Buona fortuna!</p>
             </div>
         </div>
     </div>
@@ -142,6 +175,34 @@
             };
         }
 
+        function aggiornaTutto(){
+            const r = document.getElementById("nomeRiffa").value;
+            const n = document.getElementById("nomeAcquirente").value;
+            const t = document.getElementById("telefono").value;
+            const num = document.getElementById("numeriBiglietti").value;
+            const imp = document.getElementById("importo").value;
+            const d = document.getElementById("dataEstrazione").value;
+            const p = document.getElementById("descrizionePremio").value;
+
+            // Aggiorna anteprima
+            document.getElementById("riffaAnteprima").innerText = r;
+            document.getElementById("acquirenteAnteprima").innerText = "👤 Acquirente: " + n;
+            document.getElementById("telefonoAnteprima").innerText = "📞 Telefono: " + t;
+            document.getElementById("numeriAnteprima").innerText = "🎫 Numeri acquistati: " + num;
+            document.getElementById("importoAnteprima").innerText = "💶 Importo pagato: " + imp;
+            document.getElementById("dataAnteprima").innerText = "📅 Data estrazione: " + d;
+            document.getElementById("premioAnteprima").innerText = p;
+
+            // Aggiorna elemento per il download
+            document.getElementById("riffaDownload").innerText = r;
+            document.getElementById("acquirenteDownload").innerText = "👤 Acquirente: " + n;
+            document.getElementById("telefonoDownload").innerText = "📞 Telefono: " + t;
+            document.getElementById("numeriDownload").innerText = "🎫 Numeri acquistati: " + num;
+            document.getElementById("importoDownload").innerText = "💶 Importo pagato: " + imp;
+            document.getElementById("dataDownload").innerText = "📅 Data estrazione: " + d;
+            document.getElementById("premioDownload").innerText = p;
+        }
+
         function precompilaCampi(){
             const p = getUrlParams();
             document.getElementById('nomeRiffa').value = p.nomeRiffa;
@@ -151,33 +212,23 @@
             document.getElementById('importo').value = p.importo;
             document.getElementById('dataEstrazione').value = p.dataEstrazione;
             document.getElementById('descrizionePremio').value = p.descrizionePremio;
-            aggiornaAnteprima();
+            aggiornaTutto();
         }
 
-        function aggiornaAnteprima(){
-            document.getElementById("testoRiffa").innerText = document.getElementById("nomeRiffa").value;
-            document.getElementById("testoAcquirente").innerText = "👤 Acquirente: " + document.getElementById("nomeAcquirente").value;
-            document.getElementById("testoTelefono").innerText = "📞 Telefono: " + document.getElementById("telefono").value;
-            document.getElementById("testoNumeri").innerText = "🎫 Numeri acquistati: " + document.getElementById("numeriBiglietti").value;
-            document.getElementById("testoImporto").innerText = "💶 Importo pagato: " + document.getElementById("importo").value;
-            document.getElementById("testoData").innerText = "📅 Data estrazione: " + document.getElementById("dataEstrazione").value;
-            document.getElementById("testoPremio").innerText = document.getElementById("descrizionePremio").value;
-        }
-
-        function scaricaImmagineFinale(){
-            const elemento = document.getElementById('biglietto');
-            html2canvas(elemento, {
-                scale: 2,
-                useCORS: false,
-                allowTaint: true,
-                backgroundColor: '#fff6e3'
-            }).then(canvas => {
-                const link = document.createElement('a');
+        function esportaImmagine(){
+            const elem = document.getElementById("bigliettoDownload");
+            html2canvas(elem,{
+                scale:2,
+                useCORS:false,
+                allowTaint:true,
+                backgroundColor:"#fff6e3"
+            }).then(canvas=>{
+                const link = document.createElement("a");
                 link.download = "conferma_riffa.png";
                 link.href = canvas.toDataURL("image/png");
                 link.click();
-            }).catch(err => {
-                alert("Se ancora non funziona! Trucco alternativo: fai uno screenshot completo dell'anteprima!");
+            }).catch(()=>{
+                alert("⚠️ html2canvas fallito! Usa lo screenshot dell'anteprima che adesso è perfetta!");
             })
         }
         precompilaCampi();
