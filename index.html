@@ -66,20 +66,25 @@
             background: #16a34a;
         }
 
-        /* Contenitore anteprima: il biglietto viene scalato per lo schermo */
+        /* Anteprima: il biglietto vero viene scalato */
         #contenitoreAnteprima {
-            overflow-x: auto;
+            overflow: hidden;
             background: #aaa;
             padding: 15px;
             border-radius: 12px;
             margin-top: 20px;
+            text-align: center;
         }
 
-        /*
-            Questo è il biglietto VERO che verrà catturato da html2canvas.
-            Manteniamo le dimensioni reali 1080x1440 qui.
-        */
-        #bigliettoFinale {
+        #scaleWrapper {
+            display: inline-block;
+            width: 360px;
+            transform: scale(0.333);
+            transform-origin: top center;
+        }
+
+        /* Biglietto vero e immagine finale */
+        #biglietto {
             width: 1080px;
             height: 1440px;
             padding: 70px;
@@ -87,22 +92,6 @@
             background-color: #fff6e3;
             position: relative;
             overflow: hidden;
-        }
-
-        /*
-            Questo è il biglietto VISIBILE nell'anteprima.
-            Lo scaliamo per farlo stare bene sullo schermo.
-        */
-        #bigliettoAnteprima {
-            width: 100%;
-            max-width: 360px;
-            aspect-ratio: 3 / 4;
-            margin: 0 auto;
-            border: solid 6px #c42222;
-            background-color: #fff6e3;
-            position: relative;
-            overflow: hidden;
-            transform-origin: top center;
         }
 
         .soleOroAlto {
@@ -187,54 +176,31 @@
             font-size: 26px;
         }
 
-        /* Classe usata solo per l'anteprima per ridurre i font */
-        #bigliettoAnteprima .contenuto-biglietto h1 {
-            font-size: 22px;
-            margin-top: 10px;
+        /* Nascondiamo il biglietto vero fuori dallo schermo solo per il download */
+        #bigliettoPerDownload {
+            position: absolute;
+            top: -9999px;
+            left: -9999px;
+            opacity: 0.01;
+            pointer-events: none;
+            width: 1080px;
+            height: 1440px;
+            padding: 70px;
+            border: solid 16px #c42222;
+            background-color: #fff6e3;
+            overflow: hidden;
         }
 
-        #bigliettoAnteprima .contenuto-biglietto .sottotitolo {
-            font-size: 16px;
-            margin: 10px 0 18px;
+        #bigliettoPerDownload .soleOroAlto,
+        #bigliettoPerDownload .soleOroBasso,
+        #bigliettoPerDownload .fondoOnda {
+            position: absolute;
+            z-index: 2;
         }
 
-        #bigliettoAnteprima .contenuto-biglietto p {
-            font-size: 14px;
-            margin-top: 8px;
-        }
-
-        #bigliettoAnteprima .contenuto-biglietto .premio {
-            font-size: 18px;
-            margin-top: 30px;
-        }
-
-        #bigliettoAnteprima .contenuto-biglietto .descrizione-premio {
-            font-size: 15px;
-            margin-top: 12px;
-        }
-
-        #bigliettoAnteprima .contenuto-biglietto .firma {
-            font-size: 13px;
-            bottom: 25px;
-            width: calc(100% - 60px);
-        }
-
-        #bigliettoAnteprima .soleOroAlto {
-            width: 50px;
-            height: 50px;
-            top: 15px;
-            left: 15px;
-        }
-
-        #bigliettoAnteprima .soleOroBasso {
-            width: 65px;
-            height: 65px;
-            bottom: 45px;
-            right: 15px;
-        }
-
-        #bigliettoAnteprima .fondoOnda {
-            height: 100px;
+        #bigliettoPerDownload .contenuto-biglietto {
+            position: relative;
+            z-index: 3;
         }
     </style>
 </head>
@@ -262,55 +228,52 @@
     <div class="card">
         <h3>👁️ Anteprima Biglietto</h3>
         <div id="contenitoreAnteprima">
-            <div id="bigliettoAnteprima">
-                <div class="soleOroAlto"></div>
-                <div class="soleOroBasso"></div>
-                <div class="fondoOnda"></div>
+            <div id="scaleWrapper">
+                <div id="biglietto">
+                    <div class="soleOroAlto"></div>
+                    <div class="soleOroBasso"></div>
+                    <div class="fondoOnda"></div>
 
-                <div class="contenuto-biglietto">
-                    <h1>CONFERMA ACQUISTO BIGLIETTO</h1>
-                    <p class="sottotitolo" id="testoNomeRiffaAnteprima"></p>
+                    <div class="contenuto-biglietto">
+                        <h1>CONFERMA ACQUISTO BIGLIETTO</h1>
+                        <p class="sottotitolo" id="testoNomeRiffa"></p>
 
-                    <p id="testoNomeAnteprima">👤 Acquirente: </p>
-                    <p id="testoTelefonoAnteprima">📞 Telefono: </p>
-                    <p id="testoNumeriAnteprima">🎫 Numeri acquistati: </p>
-                    <p id="testoImportoAnteprima">💶 Importo pagato: </p>
-                    <p id="testoDataAnteprima">📅 Data estrazione: </p>
+                        <p id="testoNome">👤 Acquirente: </p>
+                        <p id="testoTelefono">📞 Telefono: </p>
+                        <p id="testoNumeri">🎫 Numeri acquistati: </p>
+                        <p id="testoImporto">💶 Importo pagato: </p>
+                        <p id="testoData">📅 Data estrazione: </p>
 
-                    <p class="premio">🏆 PREMIO IN PALIO</p>
-                    <p class="descrizione-premio" id="testoPremioAnteprima"></p>
+                        <p class="premio">🏆 PREMIO IN PALIO</p>
+                        <p class="descrizione-premio" id="testoPremio"></p>
 
-                    <p class="firma">Grazie per aver partecipato! Buona fortuna!</p>
+                        <p class="firma">Grazie per aver partecipato! Buona fortuna!</p>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!--
-        Questo biglietto è NASCOSTO ma non "display:none".
-        Viene usato solo da html2canvas per generare l'immagine vera.
-    -->
-    <div style="position: absolute; top: -9999px; left: -9999px; opacity: 0.01; pointer-events: none;">
-        <div id="bigliettoFinale">
-            <div class="soleOroAlto"></div>
-            <div class="soleOroBasso"></div>
-            <div class="fondoOnda"></div>
+    <!-- Biglietto per download -->
+    <div id="bigliettoPerDownload">
+        <div class="soleOroAlto"></div>
+        <div class="soleOroBasso"></div>
+        <div class="fondoOnda"></div>
 
-            <div class="contenuto-biglietto">
-                <h1>CONFERMA ACQUISTO BIGLIETTO</h1>
-                <p class="sottotitolo" id="testoNomeRiffaFinale"></p>
+        <div class="contenuto-biglietto">
+            <h1>CONFERMA ACQUISTO BIGLIETTO</h1>
+            <p class="sottotitolo" id="testoNomeRiffaDownload"></p>
 
-                <p id="testoNomeFinale">👤 Acquirente: </p>
-                <p id="testoTelefonoFinale">📞 Telefono: </p>
-                <p id="testoNumeriFinale">🎫 Numeri acquistati: </p>
-                <p id="testoImportoFinale">💶 Importo pagato: </p>
-                <p id="testoDataFinale">📅 Data estrazione: </p>
+            <p id="testoNomeDownload">👤 Acquirente: </p>
+            <p id="testoTelefonoDownload">📞 Telefono: </p>
+            <p id="testoNumeriDownload">🎫 Numeri acquistati: </p>
+            <p id="testoImportoDownload">💶 Importo pagato: </p>
+            <p id="testoDataDownload">📅 Data estrazione: </p>
 
-                <p class="premio">🏆 PREMIO IN PALIO</p>
-                <p class="descrizione-premio" id="testoPremioFinale"></p>
+            <p class="premio">🏆 PREMIO IN PALIO</p>
+            <p class="descrizione-premio" id="testoPremioDownload"></p>
 
-                <p class="firma">Grazie per aver partecipato! Buona fortuna!</p>
-            </div>
+            <p class="firma">Grazie per aver partecipato! Buona fortuna!</p>
         </div>
     </div>
 
@@ -351,27 +314,27 @@
             const data = document.getElementById("dataEstrazione").value;
             const premio = document.getElementById("descrizionePremio").value;
 
-            // Anteprima
-            document.getElementById("testoNomeRiffaAnteprima").innerText = nomeRiffa;
-            document.getElementById("testoNomeAnteprima").innerText = "👤 Acquirente: " + nome;
-            document.getElementById("testoTelefonoAnteprima").innerText = "📞 Telefono: " + telefono;
-            document.getElementById("testoNumeriAnteprima").innerText = "🎫 Numeri acquistati: " + numeri;
-            document.getElementById("testoImportoAnteprima").innerText = "💶 Importo pagato: " + importo;
-            document.getElementById("testoDataAnteprima").innerText = "📅 Data estrazione: " + data;
-            document.getElementById("testoPremioAnteprima").innerText = premio;
+            // Aggiorna anteprima
+            document.getElementById("testoNomeRiffa").innerText = nomeRiffa;
+            document.getElementById("testoNome").innerText = "👤 Acquirente: " + nome;
+            document.getElementById("testoTelefono").innerText = "📞 Telefono: " + telefono;
+            document.getElementById("testoNumeri").innerText = "🎫 Numeri acquistati: " + numeri;
+            document.getElementById("testoImporto").innerText = "💶 Importo pagato: " + importo;
+            document.getElementById("testoData").innerText = "📅 Data estrazione: " + data;
+            document.getElementById("testoPremio").innerText = premio;
 
-            // Biglietto finale per il download
-            document.getElementById("testoNomeRiffaFinale").innerText = nomeRiffa;
-            document.getElementById("testoNomeFinale").innerText = "👤 Acquirente: " + nome;
-            document.getElementById("testoTelefonoFinale").innerText = "📞 Telefono: " + telefono;
-            document.getElementById("testoNumeriFinale").innerText = "🎫 Numeri acquistati: " + numeri;
-            document.getElementById("testoImportoFinale").innerText = "💶 Importo pagato: " + importo;
-            document.getElementById("testoDataFinale").innerText = "📅 Data estrazione: " + data;
-            document.getElementById("testoPremioFinale").innerText = premio;
+            // Aggiorna biglietto per download
+            document.getElementById("testoNomeRiffaDownload").innerText = nomeRiffa;
+            document.getElementById("testoNomeDownload").innerText = "👤 Acquirente: " + nome;
+            document.getElementById("testoTelefonoDownload").innerText = "📞 Telefono: " + telefono;
+            document.getElementById("testoNumeriDownload").innerText = "🎫 Numeri acquistati: " + numeri;
+            document.getElementById("testoImportoDownload").innerText = "💶 Importo pagato: " + importo;
+            document.getElementById("testoDataDownload").innerText = "📅 Data estrazione: " + data;
+            document.getElementById("testoPremioDownload").innerText = premio;
         }
 
         function scaricaImmagineFinale() {
-            const elementoBiglietto = document.getElementById('bigliettoFinale');
+            const elementoBiglietto = document.getElementById('bigliettoPerDownload');
 
             html2canvas(elementoBiglietto, {
                 scale: 2,
@@ -392,4 +355,5 @@
         precompilaCampi();
     </script>
 </body>
-</html>
+            </html>
+    
