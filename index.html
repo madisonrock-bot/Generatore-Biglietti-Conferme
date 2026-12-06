@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Generatore Biglietti Conferme Riffa</title>
-    <link rel="manifest" href="manifest.json">
     <!-- Libreria html2canvas -->
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <style>
@@ -56,6 +55,13 @@
             background-size:cover;
             opacity:0.32;
         }
+        #contenitoreAnteprima{
+            overflow-x: auto;
+            background:#aaa;
+            padding:15px;
+            border-radius:12px;
+            margin-top:20px;
+        }
     </style>
 </head>
 <body>
@@ -75,26 +81,28 @@
         <button class="btn-salva" onclick="scaricaImmagineFinale()">💾 Salva immagine per WhatsApp</button>
     </div>
 
-    <!-- AREA BIGLIETTO NASCOSTA, SERVIRA' PER CREARE L'IMMAGINE -->
-    <div style="display:none;">
-        <div id="bigliettoFinale">
-            <div class="soleOroAlto"></div>
-            <div class="soleOroBasso"></div>
-            <div class="fondoOnda"></div>
+    <div class="card">
+        <h3>👁️ Anteprima Biglietto (scorri orizzontalmente)</h3>
+        <div id="contenitoreAnteprima">
+            <div id="bigliettoFinale">
+                <div class="soleOroAlto"></div>
+                <div class="soleOroBasso"></div>
+                <div class="fondoOnda"></div>
 
-            <h1 style="text-align:center;font-size:52px;color:#111;font-weight:bold;">CONFERMA ACQUISTO BIGLIETTO</h1>
-            <p id="testoNomeRiffa" style="text-align:center;font-size:36px;margin:25px 0;"></p>
+                <h1 style="text-align:center;font-size:52px;color:#111;font-weight:bold;">CONFERMA ACQUISTO BIGLIETTO</h1>
+                <p id="testoNomeRiffa" style="text-align:center;font-size:36px;margin:25px 0;"></p>
 
-            <p id="testoNome" style="font-size:34px;margin-top:45px;">👤 Acquirente: </p>
-            <p id="testoTelefono" style="font-size:34px;margin-top:20px;">📞 Telefono: </p>
-            <p id="testoNumeri" style="font-size:34px;margin-top:20px;">🎫 Numeri acquistati: </p>
-            <p id="testoImporto" style="font-size:34px;margin-top:20px;">💶 Importo pagato: </p>
-            <p id="testoData" style="font-size:34px;margin-top:20px;">📅 Data estrazione: </p>
+                <p id="testoNome" style="font-size:34px;margin-top:45px;">👤 Acquirente: </p>
+                <p id="testoTelefono" style="font-size:34px;margin-top:20px;">📞 Telefono: </p>
+                <p id="testoNumeri" style="font-size:34px;margin-top:20px;">🎫 Numeri acquistati: </p>
+                <p id="testoImporto" style="font-size:34px;margin-top:20px;">💶 Importo pagato: </p>
+                <p id="testoData" style="font-size:34px;margin-top:20px;">📅 Data estrazione: </p>
 
-            <p style="text-align:center;font-size:38px;font-weight:bold;margin-top:70px;">🏆 PREMIO IN PALIO</p>
-            <p id="testoPremio" style="text-align:center;font-size:30px;margin-top:25px;"></p>
+                <p style="text-align:center;font-size:38px;font-weight:bold;margin-top:70px;">🏆 PREMIO IN PALIO</p>
+                <p id="testoPremio" style="text-align:center;font-size:30px;margin-top:25px;"></p>
 
-            <p style="position:absolute;bottom:60px;width:calc(100% - 140px);text-align:center;font-size:26px;">Grazie per aver partecipato! Buona fortuna!</p>
+                <p style="position:absolute;bottom:60px;width:calc(100% - 140px);text-align:center;font-size:26px;">Grazie per aver partecipato! Buona fortuna!</p>
+            </div>
         </div>
     </div>
 
@@ -139,12 +147,16 @@
             const elementoBiglietto = document.getElementById('bigliettoFinale');
             html2canvas(elementoBiglietto, {
                 scale: 2,
-                useCORS: true
+                useCORS: true,
+                allowTaint:true
             }).then(canvas => {
                 const linkDownload = document.createElement('a');
                 linkDownload.download = "conferma_riffa_definitiva.png";
                 linkDownload.href = canvas.toDataURL("image/png");
                 linkDownload.click();
+            }).catch(err=>{
+                alert("Errore nella generazione immagine: prova a cliccare di nuovo!");
+                console.log(err);
             })
         }
 
