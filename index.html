@@ -43,6 +43,63 @@
         const canvas = document.getElementById('bigliettoCanvas');
         const ctx = canvas.getContext('2d');
 
+        // FUNZIONE PER LEGGERE I PARAMETRI DALL'URL
+        function getUrlParams(){
+            const params = new URLSearchParams(window.location.search);
+            return{
+                nomeRiffa: params.get('riffa') || "",
+                nomeAcquirente: params.get('nome') || "",
+                telefono: params.get('telefono') || "",
+                numeriBiglietti: params.get('numeri') || "",
+                importo: params.get('importo') || "",
+                dataEstrazione: params.get('data') || "",
+                descrizionePremio: params.get('premio') || ""
+            };
+        }
+
+        // PRECOMPILA I CAMPI ALL'APERTURA DELLA PAGINA
+        function precompilaCampi(){
+            const p = getUrlParams();
+            document.getElementById('nomeRiffa').value = p.nomeRiffa;
+            document.getElementById('nomeAcquirente').value = p.nomeAcquirente;
+            document.getElementById('telefono').value = p.telefono;
+            document.getElementById('numeriBiglietti').value = p.numeriBiglietti;
+            document.getElementById('importo').value = p.importo;
+            document.getElementById('dataEstrazione').value = p.dataEstrazione;
+            document.getElementById('descrizionePremio').value = p.descrizionePremio;
+            generaBiglietto();
+        }
+
+        function disegnaSfondoPortafortuna(){
+            // Sfondo base crema
+            ctx.fillStyle = "#fff8ec";
+            ctx.fillRect(0,0,600,800);
+
+            // Bordo rosso
+            ctx.strokeStyle="#c82e2e";
+            ctx.lineWidth=12;
+            ctx.strokeRect(12,12,576,776);
+
+            // Cerchi dorati decorativi
+            ctx.strokeStyle="#d4af37";
+            ctx.lineWidth=3;
+            ctx.beginPath();
+            ctx.arc(80,80,45,0,Math.PI*2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(520,720,45,0,Math.PI*2);
+            ctx.stroke();
+
+            // Onde giapponesi semplici
+            ctx.strokeStyle="#e88c8c";
+            ctx.lineWidth=2;
+            for(let i=0;i<6;i++){
+                ctx.beginPath();
+                ctx.arc(120 + i*80,760,35,Math.PI,0);
+                ctx.stroke();
+            }
+        }
+
         function generaBiglietto(){
             const nomeRiffa = document.getElementById('nomeRiffa').value;
             const nomeAcquirente = document.getElementById('nomeAcquirente').value;
@@ -52,17 +109,15 @@
             const dataEstrazione = document.getElementById('dataEstrazione').value;
             const descrizionePremio = document.getElementById('descrizionePremio').value;
 
-            // Sfondo biglietto
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0,0,600,800);
+            disegnaSfondoPortafortuna();
 
             // Titolo
             ctx.fillStyle = "#111827";
-            ctx.font = "bold 38px Arial";
+            ctx.font = "bold 34px Arial";
             ctx.textAlign = "center";
             ctx.fillText("CONFERMA ACQUISTO BIGLIETTO",300,70);
 
-            ctx.font = "bold 28px Arial";
+            ctx.font = "bold 26px Arial";
             ctx.fillText(nomeRiffa,300,120);
 
             ctx.font = "22px Arial";
@@ -105,7 +160,8 @@
             link.click();
         }
 
-        generaBiglietto();
+        // ESEGUE LA PRECOMPILAZIONE ALL'AVVIO
+        precompilaCampi();
     </script>
 </body>
 </html>
