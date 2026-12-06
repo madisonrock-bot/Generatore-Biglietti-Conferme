@@ -5,17 +5,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Generatore Biglietti Conferme Riffa</title>
     <link rel="manifest" href="manifest.json">
+    <!-- Libreria html2canvas -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <style>
         *{box-sizing:border-box;font-family:Arial,sans-serif;}
-        body{max-width:600px;margin:20px auto;padding:20px;background:#f3f4f6;}
+        body{max-width:620px;margin:20px auto;padding:20px;background:#f3f4f6;}
         h1{text-align:center;color:#222;}
         .card{background:white;padding:20px;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 8px #0002;}
         input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;}
         button{width:100%;padding:14px;border:none;border-radius:8px;font-size:17px;font-weight:bold;color:white;cursor:pointer;margin-top:10px;}
         .btn-genera{background:#2563eb;}
         .btn-salva{background:#16a34a;}
-        #canvas-container{display:flex;justify-content:center;margin-top:20px;}
-        canvas{border:2px dashed #999;border-radius:10px;max-width:100%;}
+
+        /* STILE BIGLIETTO DEFINITIVO SIMILE ALLA TUA IMMAGINE DI RIFERIMENTO */
+        #bigliettoFinale{
+            width:1080px;
+            height:1440px;
+            padding:70px;
+            border:solid 16px #c42222;
+            background-color:#fff6e3;
+            position:relative;
+            overflow:hidden;
+        }
+        .soleOroAlto{
+            width:130px;
+            height:130px;
+            border-radius:100%;
+            background:radial-gradient(circle,#ffd700,#c99b2e);
+            position:absolute;
+            top:40px;
+            left:40px;
+        }
+        .soleOroBasso{
+            width:160px;
+            height:160px;
+            border-radius:100%;
+            background:radial-gradient(circle,#ffd700,#c99b2e);
+            position:absolute;
+            bottom:120px;
+            right:40px;
+        }
+        .fondoOnda{
+            width:100%;
+            height:260px;
+            position:absolute;
+            bottom:0px;
+            left:0px;
+            background-image:url('https://upload.wikimedia.org/wikipedia/commons/0/09/The_Great_Wave_off_Kanagawa.jpg');
+            background-position:center bottom;
+            background-size:cover;
+            opacity:0.32;
+        }
     </style>
 </head>
 <body>
@@ -31,19 +71,35 @@
         <input type="text" id="dataEstrazione" placeholder="Data estrazione">
         <textarea id="descrizionePremio" placeholder="Descrizione premio" rows="3"></textarea>
 
-        <button class="btn-genera" onclick="generaBiglietto()">✨ Genera Anteprima Grafica</button>
-        <button class="btn-salva" onclick="scaricaImmagine()">💾 Salva immagine per WhatsApp</button>
+        <button class="btn-genera" onclick="aggiornaAnteprima()">✨ Aggiorna Anteprima Grafica</button>
+        <button class="btn-salva" onclick="scaricaImmagineFinale()">💾 Salva immagine per WhatsApp</button>
     </div>
 
-    <div id="canvas-container">
-        <canvas id="bigliettoCanvas" width="600" height="800"></canvas>
+    <!-- AREA BIGLIETTO NASCOSTA, SERVIRA' PER CREARE L'IMMAGINE -->
+    <div style="display:none;">
+        <div id="bigliettoFinale">
+            <div class="soleOroAlto"></div>
+            <div class="soleOroBasso"></div>
+            <div class="fondoOnda"></div>
+
+            <h1 style="text-align:center;font-size:52px;color:#111;font-weight:bold;">CONFERMA ACQUISTO BIGLIETTO</h1>
+            <p id="testoNomeRiffa" style="text-align:center;font-size:36px;margin:25px 0;"></p>
+
+            <p id="testoNome" style="font-size:34px;margin-top:45px;">👤 Acquirente: </p>
+            <p id="testoTelefono" style="font-size:34px;margin-top:20px;">📞 Telefono: </p>
+            <p id="testoNumeri" style="font-size:34px;margin-top:20px;">🎫 Numeri acquistati: </p>
+            <p id="testoImporto" style="font-size:34px;margin-top:20px;">💶 Importo pagato: </p>
+            <p id="testoData" style="font-size:34px;margin-top:20px;">📅 Data estrazione: </p>
+
+            <p style="text-align:center;font-size:38px;font-weight:bold;margin-top:70px;">🏆 PREMIO IN PALIO</p>
+            <p id="testoPremio" style="text-align:center;font-size:30px;margin-top:25px;"></p>
+
+            <p style="position:absolute;bottom:60px;width:calc(100% - 140px);text-align:center;font-size:26px;">Grazie per aver partecipato! Buona fortuna!</p>
+        </div>
     </div>
 
     <script>
-        const canvas = document.getElementById('bigliettoCanvas');
-        const ctx = canvas.getContext('2d');
-
-        // FUNZIONE PER LEGGERE I PARAMETRI DALL'URL
+        // LEGGI PARAMETRI URL
         function getUrlParams(){
             const params = new URLSearchParams(window.location.search);
             return{
@@ -57,7 +113,6 @@
             };
         }
 
-        // PRECOMPILA I CAMPI ALL'APERTURA DELLA PAGINA
         function precompilaCampi(){
             const p = getUrlParams();
             document.getElementById('nomeRiffa').value = p.nomeRiffa;
@@ -67,97 +122,30 @@
             document.getElementById('importo').value = p.importo;
             document.getElementById('dataEstrazione').value = p.dataEstrazione;
             document.getElementById('descrizionePremio').value = p.descrizionePremio;
-            generaBiglietto();
+            aggiornaAnteprima();
         }
 
-        function disegnaSfondo(){
-            // Sfondo crema
-            ctx.fillStyle = "#fff8ec";
-            ctx.fillRect(0,0,600,800);
-
-            // Bordo rosso
-            ctx.strokeStyle="#c82e2e";
-            ctx.lineWidth=12;
-            ctx.strokeRect(12,12,576,776);
-
-            // Cerchi dorati
-            ctx.strokeStyle="#d4af37";
-            ctx.lineWidth=3;
-            ctx.beginPath();
-            ctx.arc(70,70,45,0,Math.PI*2);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(530,730,45,0,Math.PI*2);
-            ctx.stroke();
-
-            // Onde rosate in basso
-            ctx.strokeStyle="#e88c8c";
-            ctx.lineWidth=2;
-            for(let i=0;i<6;i++){
-                ctx.beginPath();
-                ctx.arc(110 + i*80,760,35,Math.PI,0);
-                ctx.stroke();
-            }
+        function aggiornaAnteprima(){
+            document.getElementById("testoNomeRiffa").innerText = document.getElementById("nomeRiffa").value;
+            document.getElementById("testoNome").innerText = "👤 Acquirente: " + document.getElementById("nomeAcquirente").value;
+            document.getElementById("testoTelefono").innerText = "📞 Telefono: " + document.getElementById("telefono").value;
+            document.getElementById("testoNumeri").innerText = "🎫 Numeri acquistati: " + document.getElementById("numeriBiglietti").value;
+            document.getElementById("testoImporto").innerText = "💶 Importo pagato: " + document.getElementById("importo").value;
+            document.getElementById("testoData").innerText = "📅 Data estrazione: " + document.getElementById("dataEstrazione").value;
+            document.getElementById("testoPremio").innerText = document.getElementById("descrizionePremio").value;
         }
 
-        function generaBiglietto(){
-            const nomeRiffa = document.getElementById('nomeRiffa').value;
-            const nomeAcquirente = document.getElementById('nomeAcquirente').value;
-            const telefono = document.getElementById('telefono').value;
-            const numeriBiglietti = document.getElementById('numeriBiglietti').value;
-            const importo = document.getElementById('importo').value;
-            const dataEstrazione = document.getElementById('dataEstrazione').value;
-            const descrizionePremio = document.getElementById('descrizionePremio').value;
-
-            disegnaSfondo();
-
-            // Titolo principale
-            ctx.fillStyle = "#111827";
-            ctx.font = "bold 32px Arial";
-            ctx.textAlign = "center";
-            ctx.fillText("CONFERMA ACQUISTO BIGLIETTO",300,60);
-
-            ctx.font = "24px Arial";
-            ctx.fillText(nomeRiffa,300,105);
-
-            ctx.font = "20px Arial";
-            ctx.fillText("👤 Acquirente: " + nomeAcquirente,300,170);
-            ctx.fillText("📞 Telefono: " + telefono,300,210);
-            ctx.fillText("🎫 Numeri acquistati: " + numeriBiglietti,300,260);
-            ctx.fillText("💶 Importo pagato: " + importo,300,310);
-            ctx.fillText("📅 Data estrazione: " + dataEstrazione,300,360);
-
-            ctx.font = "bold 20px Arial";
-            ctx.fillText("🏆 PREMIO IN PALIO",300,420);
-            ctx.font = "18px Arial";
-            wrapText(ctx,descrizionePremio,300,470,520,26);
-
-            ctx.font = "italic 15px Arial";
-            ctx.fillText("Grazie per aver partecipato! Buona fortuna!",300,745);
-        }
-
-        function wrapText(context, text, x, y, maxWidth, lineHeight){
-            const words = text.split(' ');
-            let line = '';
-            for(let n = 0; n < words.length; n++){
-                const testLine = line + words[n] + ' ';
-                const metrics = context.measureText(testLine);
-                if(metrics.width > maxWidth && n>0){
-                    context.fillText(line,x,y);
-                    line = words[n] + ' ';
-                    y += lineHeight;
-                }else{
-                    line = testLine;
-                }
-            }
-            context.fillText(line,x,y);
-        }
-
-        function scaricaImmagine(){
-            const link = document.createElement('a');
-            link.download = "conferma_riffa.png";
-            link.href = canvas.toDataURL("image/png");
-            link.click();
+        function scaricaImmagineFinale(){
+            const elementoBiglietto = document.getElementById('bigliettoFinale');
+            html2canvas(elementoBiglietto, {
+                scale: 2,
+                useCORS: true
+            }).then(canvas => {
+                const linkDownload = document.createElement('a');
+                linkDownload.download = "conferma_riffa_definitiva.png";
+                linkDownload.href = canvas.toDataURL("image/png");
+                linkDownload.click();
+            })
         }
 
         precompilaCampi();
