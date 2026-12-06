@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generatore Biglietti Conferme Riffa</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        *{box-sizing:border-box;font-family:Arial,sans-serif;}
+        body{max-width:600px;margin:20px auto;padding:20px;background:#f3f4f6;}
+        h1{text-align:center;color:#222;}
+        .card{background:white;padding:20px;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 8px #0002;}
+        input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;}
+        button{width:100%;padding:14px;border:none;border-radius:8px;font-size:17px;font-weight:bold;color:white;cursor:pointer;margin-top:10px;}
+        .btn-genera{background:#2563eb;}
+        .btn-salva{background:#16a34a;}
+        #canvas-container{display:flex;justify-content:center;margin-top:20px;}
+        canvas{border:2px dashed #999;border-radius:10px;max-width:100%;}
+    </style>
+</head>
+<body>
+    <h1>🎟️ Generatore Biglietti Conferme Riffa</h1>
+
+    <div class="card">
+        <h3>📋 Dati della conferma</h3>
+        <input type="text" id="nomeRiffa" placeholder="Nome della riffa">
+        <input type="text" id="nomeAcquirente" placeholder="Nome completo acquirente">
+        <input type="tel" id="telefono" placeholder="Numero di telefono">
+        <textarea id="numeriBiglietti" placeholder="Elenco numeri biglietti acquistati (es: 12,13,14)" rows="3"></textarea>
+        <input type="text" id="importo" placeholder="Importo pagato">
+        <input type="text" id="dataEstrazione" placeholder="Data estrazione">
+        <textarea id="descrizionePremio" placeholder="Descrizione premio" rows="3"></textarea>
+
+        <button class="btn-genera" onclick="generaBiglietto()">✨ Genera Anteprima Grafica</button>
+        <button class="btn-salva" onclick="scaricaImmagine()">💾 Salva immagine per WhatsApp</button>
+    </div>
+
+    <div id="canvas-container">
+        <canvas id="bigliettoCanvas" width="600" height="800"></canvas>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('bigliettoCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function generaBiglietto(){
+            const nomeRiffa = document.getElementById('nomeRiffa').value;
+            const nomeAcquirente = document.getElementById('nomeAcquirente').value;
+            const telefono = document.getElementById('telefono').value;
+            const numeriBiglietti = document.getElementById('numeriBiglietti').value;
+            const importo = document.getElementById('importo').value;
+            const dataEstrazione = document.getElementById('dataEstrazione').value;
+            const descrizionePremio = document.getElementById('descrizionePremio').value;
+
+            // Sfondo biglietto
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0,0,600,800);
+
+            // Titolo
+            ctx.fillStyle = "#111827";
+            ctx.font = "bold 38px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("CONFERMA ACQUISTO BIGLIETTO",300,70);
+
+            ctx.font = "bold 28px Arial";
+            ctx.fillText(nomeRiffa,300,120);
+
+            ctx.font = "22px Arial";
+            ctx.fillText("👤 Acquirente: " + nomeAcquirente,300,180);
+            ctx.fillText("📞 Telefono: " + telefono,300,220);
+            ctx.fillText("🎫 Numeri acquistati: " + numeriBiglietti,300,270);
+            ctx.fillText("💶 Importo pagato: " + importo,300,320);
+            ctx.fillText("📅 Data estrazione: " + dataEstrazione,300,370);
+
+            ctx.font = "bold 22px Arial";
+            ctx.fillText("🏆 PREMIO IN PALIO",300,430);
+            ctx.font = "20px Arial";
+            wrapText(ctx,descrizionePremio,300,480,520,28);
+
+            ctx.font = "italic 16px Arial";
+            ctx.fillText("Grazie per aver partecipato! Buona fortuna!",300,740);
+        }
+
+        function wrapText(context, text, x, y, maxWidth, lineHeight){
+            const words = text.split(' ');
+            let line = '';
+            for(let n = 0; n < words.length; n++){
+                const testLine = line + words[n] + ' ';
+                const metrics = context.measureText(testLine);
+                if(metrics.width > maxWidth && n>0){
+                    context.fillText(line,x,y);
+                    line = words[n] + ' ';
+                    y += lineHeight;
+                }else{
+                    line = testLine;
+                }
+            }
+            context.fillText(line,x,y);
+        }
+
+        function scaricaImmagine(){
+            const link = document.createElement('a');
+            link.download = "conferma_riffa.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        }
+
+        generaBiglietto();
+    </script>
+</body>
+</html>
