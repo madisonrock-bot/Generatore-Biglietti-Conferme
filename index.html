@@ -4,283 +4,147 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Generatore Biglietti Conferme Riffa</title>
-
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-
     <style>
-        * {
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
+        *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0;}
+        body{max-width:620px;margin:20px auto;padding:20px;background:#f3f4f6;}
+        h1{text-align:center;color:#222;margin-bottom:20px;}
+        .card{background:white;padding:20px;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 8px #0002;}
+        input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;}
+        button{width:100%;padding:14px;border:none;border-radius:8px;font-size:17px;font-weight:bold;color:white;cursor:pointer;margin-top:10px;}
+        .btn-genera{background:#2563eb;}
+        .btn-salva{background:#16a34a;}
 
-        body {
-            max-width: 620px;
-            margin: 20px auto;
-            padding: 20px;
-            background: #f3f4f6;
+        /* CONTENITORE ANTEPRIMA: riduce la visualizzazione SENZA transform scale !!! */
+        #contenitoreAnteprima{
+            background:#aaa;
+            padding:15px;
+            border-radius:12px;
+            margin-top:20px;
         }
-
-        h1 {
-            text-align: center;
-            color: #222;
-            margin-bottom: 20px;
+        #biglietto{
+            width:960px;
+            height:1280px;
+            border:solid 18px #c42222;
+            background: #fff6e3 url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+            position:relative;
+            overflow:hidden;
+            padding:60px;
+            /* Questo fa l'anteprima piccola sul telefono SENZA modificare le dimensioni interne per html2canvas */
+            max-width:100%;
+            transform-origin: top left;
         }
-
-        .card {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px #0002;
+        .soleOroAlto{
+            width:140px;
+            height:140px;
+            border-radius:100%;
+            background:radial-gradient(circle,#ffd700,#c99b2e);
+            position:absolute;
+            top:30px;
+            left:30px;
+            z-index:2;
         }
-
-        input,
-        textarea {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            font-size: 16px;
+        .soleOroBasso{
+            width:170px;
+            height:170px;
+            border-radius:100%;
+            background:radial-gradient(circle,#ffd700,#c99b2e);
+            position:absolute;
+            bottom:100px;
+            right:30px;
+            z-index:2;
         }
-
-        button {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 8px;
-            font-size: 17px;
-            font-weight: bold;
-            color: white;
-            cursor: pointer;
-            margin-top: 10px;
+        .decorazioneOnda{
+            width:100%;
+            height:320px;
+            position:absolute;
+            bottom:0px;
+            left:0px;
+            background-image:url('https://upload.wikimedia.org/wikipedia/commons/0/09/The_Great_Wave_off_Kanagawa.jpg');
+            background-position:center bottom;
+            background-size:cover;
+            opacity:0.30;
+            z-index:1;
         }
-
-        .btn-genera {
-            background: #2563eb;
+        .contenuto{
+            position:relative;
+            z-index:3;
         }
-
-        .btn-salva {
-            background: #16a34a;
+        .contenuto h1{
+            font-size:54px;
+            text-align:center;
+            margin-top:10px;
         }
-
-        /* Anteprima: il biglietto vero viene scalato */
-        #contenitoreAnteprima {
-            overflow: hidden;
-            background: #aaa;
-            padding: 15px;
-            border-radius: 12px;
-            margin-top: 20px;
-            text-align: center;
+        .sottotitoloRiffa{
+            font-size:38px;
+            text-align:center;
+            margin:30px 0 50px;
         }
-
-        #scaleWrapper {
-            display: inline-block;
-            width: 360px;
-            transform: scale(0.333);
-            transform-origin: top center;
+        .rigaTesto{
+            font-size:36px;
+            margin-top:22px;
         }
-
-        /* Biglietto vero e immagine finale */
-        #biglietto {
-            width: 1080px;
-            height: 1440px;
-            padding: 70px;
-            border: solid 16px #c42222;
-            background-color: #fff6e3;
-            position: relative;
-            overflow: hidden;
+        .titoloPremio{
+            font-size:40px;
+            text-align:center;
+            font-weight:bold;
+            margin-top:80px;
         }
-
-        .soleOroAlto {
-            width: 130px;
-            height: 130px;
-            border-radius: 100%;
-            background: radial-gradient(circle, #ffd700, #c99b2e);
-            position: absolute;
-            top: 40px;
-            left: 40px;
-            z-index: 2;
+        .testoPremio{
+            font-size:32px;
+            text-align:center;
+            margin-top:30px;
         }
-
-        .soleOroBasso {
-            width: 160px;
-            height: 160px;
-            border-radius: 100%;
-            background: radial-gradient(circle, #ffd700, #c99b2e);
-            position: absolute;
-            bottom: 120px;
-            right: 40px;
-            z-index: 2;
-        }
-
-        .fondoOnda {
-            width: 100%;
-            height: 260px;
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            background-image: url('https://upload.wikimedia.org/wikipedia/commons/0/09/The_Great_Wave_off_Kanagawa.jpg');
-            background-position: center bottom;
-            background-size: cover;
-            opacity: 0.32;
-            z-index: 1;
-        }
-
-        .contenuto-biglietto {
-            position: relative;
-            z-index: 3;
-            height: 100%;
-        }
-
-        .contenuto-biglietto h1 {
-            text-align: center;
-            font-size: 52px;
-            color: #111;
-            font-weight: bold;
-            margin-top: 20px;
-        }
-
-        .contenuto-biglietto .sottotitolo {
-            text-align: center;
-            font-size: 36px;
-            margin: 25px 0 45px;
-        }
-
-        .contenuto-biglietto p {
-            font-size: 34px;
-            margin-top: 20px;
-            line-height: 1.6;
-        }
-
-        .contenuto-biglietto .premio {
-            text-align: center;
-            font-size: 38px;
-            font-weight: bold;
-            margin-top: 70px;
-        }
-
-        .contenuto-biglietto .descrizione-premio {
-            text-align: center;
-            font-size: 30px;
-            margin-top: 25px;
-        }
-
-        .contenuto-biglietto .firma {
-            position: absolute;
-            bottom: 60px;
-            width: calc(100% - 140px);
-            text-align: center;
-            font-size: 26px;
-        }
-
-        /* Nascondiamo il biglietto vero fuori dallo schermo solo per il download */
-        #bigliettoPerDownload {
-            position: absolute;
-            top: -9999px;
-            left: -9999px;
-            opacity: 0.01;
-            pointer-events: none;
-            width: 1080px;
-            height: 1440px;
-            padding: 70px;
-            border: solid 16px #c42222;
-            background-color: #fff6e3;
-            overflow: hidden;
-        }
-
-        #bigliettoPerDownload .soleOroAlto,
-        #bigliettoPerDownload .soleOroBasso,
-        #bigliettoPerDownload .fondoOnda {
-            position: absolute;
-            z-index: 2;
-        }
-
-        #bigliettoPerDownload .contenuto-biglietto {
-            position: relative;
-            z-index: 3;
+        .firmaFinale{
+            position:absolute;
+            bottom:50px;
+            width:calc(100% - 120px);
+            text-align:center;
+            font-size:28px;
         }
     </style>
 </head>
 <body>
     <h1>🎟️ Generatore Biglietti Conferme Riffa</h1>
-
     <div class="card">
         <h3>📋 Dati della conferma</h3>
-
         <input type="text" id="nomeRiffa" placeholder="Nome della riffa">
         <input type="text" id="nomeAcquirente" placeholder="Nome completo acquirente">
         <input type="tel" id="telefono" placeholder="Numero di telefono">
-
-        <textarea id="numeriBiglietti" placeholder="Elenco numeri biglietti acquistati (es: 12,13,14)" rows="3"></textarea>
-
+        <textarea id="numeriBiglietti" placeholder="Elenco numeri biglietti acquistati" rows="3"></textarea>
         <input type="text" id="importo" placeholder="Importo pagato">
         <input type="text" id="dataEstrazione" placeholder="Data estrazione">
-
         <textarea id="descrizionePremio" placeholder="Descrizione premio" rows="3"></textarea>
-
         <button class="btn-genera" onclick="aggiornaAnteprima()">✨ Aggiorna Anteprima Grafica</button>
         <button class="btn-salva" onclick="scaricaImmagineFinale()">💾 Salva immagine per WhatsApp</button>
     </div>
-
     <div class="card">
         <h3>👁️ Anteprima Biglietto</h3>
         <div id="contenitoreAnteprima">
-            <div id="scaleWrapper">
-                <div id="biglietto">
-                    <div class="soleOroAlto"></div>
-                    <div class="soleOroBasso"></div>
-                    <div class="fondoOnda"></div>
-
-                    <div class="contenuto-biglietto">
-                        <h1>CONFERMA ACQUISTO BIGLIETTO</h1>
-                        <p class="sottotitolo" id="testoNomeRiffa"></p>
-
-                        <p id="testoNome">👤 Acquirente: </p>
-                        <p id="testoTelefono">📞 Telefono: </p>
-                        <p id="testoNumeri">🎫 Numeri acquistati: </p>
-                        <p id="testoImporto">💶 Importo pagato: </p>
-                        <p id="testoData">📅 Data estrazione: </p>
-
-                        <p class="premio">🏆 PREMIO IN PALIO</p>
-                        <p class="descrizione-premio" id="testoPremio"></p>
-
-                        <p class="firma">Grazie per aver partecipato! Buona fortuna!</p>
-                    </div>
+            <div id="biglietto">
+                <div class="soleOroAlto"></div>
+                <div class="soleOroBasso"></div>
+                <div class="decorazioneOnda"></div>
+                <div class="contenuto">
+                    <h1>CONFERMA ACQUISTO BIGLIETTO</h1>
+                    <p class="sottotitoloRiffa" id="testoRiffa"></p>
+                    <p class="rigaTesto" id="testoAcquirente">👤 Acquirente: </p>
+                    <p class="rigaTesto" id="testoTelefono">📞 Telefono: </p>
+                    <p class="rigaTesto" id="testoNumeri">🎫 Numeri acquistati: </p>
+                    <p class="rigaTesto" id="testoImporto">💶 Importo pagato: </p>
+                    <p class="rigaTesto" id="testoData">📅 Data estrazione: </p>
+                    <p class="titoloPremio">🏆 PREMIO IN PALIO</p>
+                    <p class="testoPremio" id="testoPremio"></p>
+                    <p class="firmaFinale">Grazie per aver partecipato! Buona fortuna!</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Biglietto per download -->
-    <div id="bigliettoPerDownload">
-        <div class="soleOroAlto"></div>
-        <div class="soleOroBasso"></div>
-        <div class="fondoOnda"></div>
-
-        <div class="contenuto-biglietto">
-            <h1>CONFERMA ACQUISTO BIGLIETTO</h1>
-            <p class="sottotitolo" id="testoNomeRiffaDownload"></p>
-
-            <p id="testoNomeDownload">👤 Acquirente: </p>
-            <p id="testoTelefonoDownload">📞 Telefono: </p>
-            <p id="testoNumeriDownload">🎫 Numeri acquistati: </p>
-            <p id="testoImportoDownload">💶 Importo pagato: </p>
-            <p id="testoDataDownload">📅 Data estrazione: </p>
-
-            <p class="premio">🏆 PREMIO IN PALIO</p>
-            <p class="descrizione-premio" id="testoPremioDownload"></p>
-
-            <p class="firma">Grazie per aver partecipato! Buona fortuna!</p>
-        </div>
-    </div>
-
     <script>
-        function getUrlParams() {
+        function getUrlParams(){
             const params = new URLSearchParams(window.location.search);
-            return {
+            return{
                 nomeRiffa: params.get('riffa') || "",
                 nomeAcquirente: params.get('nome') || "",
                 telefono: params.get('telefono') || "",
@@ -291,9 +155,8 @@
             };
         }
 
-        function precompilaCampi() {
+        function precompilaCampi(){
             const p = getUrlParams();
-
             document.getElementById('nomeRiffa').value = p.nomeRiffa;
             document.getElementById('nomeAcquirente').value = p.nomeAcquirente;
             document.getElementById('telefono').value = p.telefono;
@@ -301,59 +164,38 @@
             document.getElementById('importo').value = p.importo;
             document.getElementById('dataEstrazione').value = p.dataEstrazione;
             document.getElementById('descrizionePremio').value = p.descrizionePremio;
-
             aggiornaAnteprima();
         }
 
-        function aggiornaAnteprima() {
-            const nomeRiffa = document.getElementById("nomeRiffa").value;
-            const nome = document.getElementById("nomeAcquirente").value;
-            const telefono = document.getElementById("telefono").value;
-            const numeri = document.getElementById("numeriBiglietti").value;
-            const importo = document.getElementById("importo").value;
-            const data = document.getElementById("dataEstrazione").value;
-            const premio = document.getElementById("descrizionePremio").value;
-
-            // Aggiorna anteprima
-            document.getElementById("testoNomeRiffa").innerText = nomeRiffa;
-            document.getElementById("testoNome").innerText = "👤 Acquirente: " + nome;
-            document.getElementById("testoTelefono").innerText = "📞 Telefono: " + telefono;
-            document.getElementById("testoNumeri").innerText = "🎫 Numeri acquistati: " + numeri;
-            document.getElementById("testoImporto").innerText = "💶 Importo pagato: " + importo;
-            document.getElementById("testoData").innerText = "📅 Data estrazione: " + data;
-            document.getElementById("testoPremio").innerText = premio;
-
-            // Aggiorna biglietto per download
-            document.getElementById("testoNomeRiffaDownload").innerText = nomeRiffa;
-            document.getElementById("testoNomeDownload").innerText = "👤 Acquirente: " + nome;
-            document.getElementById("testoTelefonoDownload").innerText = "📞 Telefono: " + telefono;
-            document.getElementById("testoNumeriDownload").innerText = "🎫 Numeri acquistati: " + numeri;
-            document.getElementById("testoImportoDownload").innerText = "💶 Importo pagato: " + importo;
-            document.getElementById("testoDataDownload").innerText = "📅 Data estrazione: " + data;
-            document.getElementById("testoPremioDownload").innerText = premio;
+        function aggiornaAnteprima(){
+            document.getElementById("testoRiffa").innerText = document.getElementById("nomeRiffa").value;
+            document.getElementById("testoAcquirente").innerText = "👤 Acquirente: " + document.getElementById("nomeAcquirente").value;
+            document.getElementById("testoTelefono").innerText = "📞 Telefono: " + document.getElementById("telefono").value;
+            document.getElementById("testoNumeri").innerText = "🎫 Numeri acquistati: " + document.getElementById("numeriBiglietti").value;
+            document.getElementById("testoImporto").innerText = "💶 Importo pagato: " + document.getElementById("importo").value;
+            document.getElementById("testoData").innerText = "📅 Data estrazione: " + document.getElementById("dataEstrazione").value;
+            document.getElementById("testoPremio").innerText = document.getElementById("descrizionePremio").value;
         }
 
-        function scaricaImmagineFinale() {
-            const elementoBiglietto = document.getElementById('bigliettoPerDownload');
-
-            html2canvas(elementoBiglietto, {
+        function scaricaImmagineFinale(){
+            const elemento = document.getElementById('biglietto');
+            html2canvas(elemento, {
                 scale: 2,
                 useCORS: true,
-                allowTaint: true,
-                background: '#fff6e3'
+                allowTaint: false,
+                backgroundColor: '#fff6e3',
+                logging: true
             }).then(canvas => {
-                const linkDownload = document.createElement('a');
-                linkDownload.download = "conferma_riffa_definitiva.png";
-                linkDownload.href = canvas.toDataURL("image/png");
-                linkDownload.click();
+                const link = document.createElement('a');
+                link.download = "conferma_riffa.png";
+                link.href = canvas.toDataURL("image/png");
+                link.click();
             }).catch(err => {
-                alert("Errore nella generazione immagine: prova a cliccare di nuovo!");
+                alert("Errore! Controlla la console del browser!");
                 console.error(err);
-            });
+            })
         }
-
         precompilaCampi();
     </script>
 </body>
-            </html>
-    
+</html>
