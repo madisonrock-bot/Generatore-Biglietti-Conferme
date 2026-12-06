@@ -8,31 +8,31 @@
     <style>
         *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0;}
         body{max-width:620px;margin:20px auto;padding:20px;background:#f3f4f6;}
-        h1{text-align:center;color:#222;margin-bottom:20px;}
+        h1{text-align:center;color:#222;margin-bottom:20px;font-size:22px;}
         .card{background:white;padding:20px;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 8px #0002;}
         input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;}
         button{width:100%;padding:14px;border:none;border-radius:8px;font-size:17px;font-weight:bold;color:white;cursor:pointer;margin-top:10px;}
         .btn-genera{background:#2563eb;}
         .btn-salva{background:#16a34a;}
 
-        /* CONTENITORE ANTEPRIMA: riduce la visualizzazione SENZA transform scale !!! */
+        /* CONTENITORE ANTEPRIMA */
         #contenitoreAnteprima{
             background:#aaa;
             padding:15px;
             border-radius:12px;
             margin-top:20px;
+            overflow-x:auto;
         }
+
+        /* DIMENSIONI FINALI ESATTE DEL BIGLIETTO */
         #biglietto{
             width:960px;
             height:1280px;
             border:solid 18px #c42222;
-            background: #fff6e3 url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+            background-color: #fff6e3;
             position:relative;
             overflow:hidden;
-            padding:60px;
-            /* Questo fa l'anteprima piccola sul telefono SENZA modificare le dimensioni interne per html2canvas */
-            max-width:100%;
-            transform-origin: top left;
+            padding:70px;
         }
         .soleOroAlto{
             width:140px;
@@ -40,8 +40,8 @@
             border-radius:100%;
             background:radial-gradient(circle,#ffd700,#c99b2e);
             position:absolute;
-            top:30px;
-            left:30px;
+            top:35px;
+            left:35px;
             z-index:2;
         }
         .soleOroBasso{
@@ -50,57 +50,45 @@
             border-radius:100%;
             background:radial-gradient(circle,#ffd700,#c99b2e);
             position:absolute;
-            bottom:100px;
-            right:30px;
+            bottom:110px;
+            right:35px;
             z-index:2;
-        }
-        .decorazioneOnda{
-            width:100%;
-            height:320px;
-            position:absolute;
-            bottom:0px;
-            left:0px;
-            background-image:url('https://upload.wikimedia.org/wikipedia/commons/0/09/The_Great_Wave_off_Kanagawa.jpg');
-            background-position:center bottom;
-            background-size:cover;
-            opacity:0.30;
-            z-index:1;
         }
         .contenuto{
             position:relative;
             z-index:3;
         }
         .contenuto h1{
-            font-size:54px;
+            font-size:52px;
             text-align:center;
-            margin-top:10px;
+            margin-top:15px;
         }
         .sottotitoloRiffa{
-            font-size:38px;
+            font-size:36px;
             text-align:center;
-            margin:30px 0 50px;
+            margin:30px 0 55px;
         }
         .rigaTesto{
-            font-size:36px;
-            margin-top:22px;
+            font-size:34px;
+            margin-top:20px;
         }
         .titoloPremio{
-            font-size:40px;
+            font-size:38px;
             text-align:center;
             font-weight:bold;
-            margin-top:80px;
+            margin-top:75px;
         }
         .testoPremio{
-            font-size:32px;
+            font-size:30px;
             text-align:center;
-            margin-top:30px;
+            margin-top:25px;
         }
         .firmaFinale{
             position:absolute;
-            bottom:50px;
-            width:calc(100% - 120px);
+            bottom:55px;
+            width:calc(100% - 140px);
             text-align:center;
-            font-size:28px;
+            font-size:26px;
         }
     </style>
 </head>
@@ -124,7 +112,6 @@
             <div id="biglietto">
                 <div class="soleOroAlto"></div>
                 <div class="soleOroBasso"></div>
-                <div class="decorazioneOnda"></div>
                 <div class="contenuto">
                     <h1>CONFERMA ACQUISTO BIGLIETTO</h1>
                     <p class="sottotitoloRiffa" id="testoRiffa"></p>
@@ -181,18 +168,16 @@
             const elemento = document.getElementById('biglietto');
             html2canvas(elemento, {
                 scale: 2,
-                useCORS: true,
-                allowTaint: false,
-                backgroundColor: '#fff6e3',
-                logging: true
+                useCORS: false,
+                allowTaint: true,
+                backgroundColor: '#fff6e3'
             }).then(canvas => {
                 const link = document.createElement('a');
                 link.download = "conferma_riffa.png";
                 link.href = canvas.toDataURL("image/png");
                 link.click();
             }).catch(err => {
-                alert("Errore! Controlla la console del browser!");
-                console.error(err);
+                alert("Se ancora non funziona! Trucco alternativo: fai uno screenshot completo dell'anteprima!");
             })
         }
         precompilaCampi();
